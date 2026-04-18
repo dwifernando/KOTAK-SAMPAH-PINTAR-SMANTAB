@@ -1,0 +1,52 @@
+#include <Servo.h>
+
+// Pin ESP8266 (NodeMCU / Wemos D1 Mini)
+#define TRIGGER_PIN D5   // GPIO14
+#define ECHO_PIN    D6   // GPIO12
+#define SERVO_PIN   D7   // GPIO13
+
+#define MAX_DISTANCE 20
+
+Servo servo;
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(TRIGGER_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  servo.attach(SERVO_PIN);
+  servo.write(0); // posisi awal
+}
+
+void loop() {
+  long duration;
+  int distance;
+
+  // Kirim sinyal ultrasonik
+  digitalWrite(TRIGGER_PIN, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIGGER_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIGGER_PIN, LOW);
+
+  // Baca pantulan
+  duration = pulseIn(ECHO_PIN, HIGH);
+
+  // Hitung jarak cm
+  distance = duration * 0.034 / 2;
+
+  if (distance > 0 && distance <= MAX_DISTANCE) {
+    servo.write(90);   // jika objek dekat
+    delay(1000);
+  } else {
+    servo.write(0);    // jika tidak ada objek
+  }
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  delay(1000);
+}
